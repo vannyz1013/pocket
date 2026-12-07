@@ -5,8 +5,8 @@
 // stay that way for days. Everything else (icons, the manifest) stays
 // cache-first, since those change only when the build does. Offline still
 // works: a failed navigation falls back to the cached page.
-const CACHE = "baobaoxiang-v88b494f0-i2";
-const FILES = ["./","./index.html","./manifest.json","./apple-touch-icon.png","./icon-192.png","./icon-512.png","./icon-512-maskable.png","./assets/index-0vrqtXjg.js","./assets/index-Dy5sf76Z.css","./favicon.svg","./assets/eng.traineddata","./assets/exam-ocr-DivBn1tM.js","./assets/local-ocr-BGyOQatJ.js","./assets/pdf.worker.min-CjEcRF4W.mjs","./assets/tesseract-core-lstm.wasm-DhgzXyTR.js","./assets/timetable-ocr-B0LDNmn3.js","./assets/worker.min-32WLk7pY.js"];
+const CACHE = "baobaoxiang-vec0e9fe1";
+const FILES = ["./","./index.html","./manifest.json","./apple-touch-icon.png","./icon-192.png","./icon-512.png","./icon-512-maskable.png","./assets/index-B8OPUq8Z.js","./assets/index-DtqRyHVp.css","./favicon.svg","./assets/eng.traineddata","./assets/exam-ocr-BG9YxMps.js","./assets/local-ocr-D8oajS0s.js","./assets/pdf.worker.min-CjEcRF4W.mjs","./assets/tesseract-core-lstm.wasm-DhgzXyTR.js","./assets/timetable-ocr-BN_ooZy_.js","./assets/worker.min-32WLk7pY.js"];
 
 self.addEventListener("install", function(e){
   self.skipWaiting();
@@ -19,7 +19,7 @@ self.addEventListener("install", function(e){
 // a second time, which is how a fix can look like it did not ship.
 self.addEventListener("activate", function(e){
   e.waitUntil(caches.keys().then(function(keys){
-    const old = keys.filter(function(k){ return k !== CACHE; });
+    const old = keys.filter(function(k){ return k !== CACHE && k.indexOf("baobaoxiang-preview-") !== 0; });
     return Promise.all(old.map(function(k){ return caches.delete(k); }))
       .then(function(){ return self.clients.claim(); })
       .then(function(){
@@ -30,6 +30,12 @@ self.addEventListener("activate", function(e){
       });
   }));
 });
+
+// Only this worker's own cache answers. The global lookup would search every
+// cache on the origin, including another channel's.
+function mine(req){
+  return caches.open(CACHE).then(function(c){ return c.match(req); });
+}
 
 self.addEventListener("fetch", function(e){
   if(e.request.method !== "GET") return;
@@ -58,8 +64,8 @@ self.addEventListener("fetch", function(e){
   if(e.request.mode === "navigate" || url.pathname.endsWith(".html")){
     e.respondWith(
       fetch(e.request, { cache: "no-store" }).then(save).catch(function(){
-        return caches.match(e.request).then(function(hit){
-          return hit || caches.match("./index.html");
+        return mine(e.request).then(function(hit){
+          return hit || mine("./index.html");
         });
       })
     );
@@ -68,7 +74,7 @@ self.addEventListener("fetch", function(e){
 
   // Everything else: cache first, refreshed in the background.
   e.respondWith(
-    caches.match(e.request).then(function(hit){
+    mine(e.request).then(function(hit){
       const net = fetch(e.request).then(save).catch(function(){ return hit; });
       return hit || net;
     })
