@@ -5,8 +5,8 @@
 // stay that way for days. Everything else (icons, the manifest) stays
 // cache-first, since those change only when the build does. Offline still
 // works: a failed navigation falls back to the cached page.
-const CACHE = "baobaoxiang-vec0e9fe1";
-const FILES = ["./","./index.html","./manifest.json","./apple-touch-icon.png","./icon-192.png","./icon-512.png","./icon-512-maskable.png","./assets/index-B8OPUq8Z.js","./assets/index-DtqRyHVp.css","./favicon.svg","./assets/eng.traineddata","./assets/exam-ocr-BG9YxMps.js","./assets/local-ocr-D8oajS0s.js","./assets/pdf.worker.min-CjEcRF4W.mjs","./assets/tesseract-core-lstm.wasm-DhgzXyTR.js","./assets/timetable-ocr-BN_ooZy_.js","./assets/worker.min-32WLk7pY.js"];
+const CACHE = "baobaoxiang-v21bb350f";
+const FILES = ["./","./index.html","./manifest.json","./apple-touch-icon.png","./icon-192.png","./icon-512.png","./icon-512-maskable.png","./assets/index-BpnDXr1d.js","./assets/index-DtqRyHVp.css","./favicon.svg","./assets/eng.traineddata","./assets/exam-ocr-DfeR6YjB.js","./assets/local-ocr-ldevMw92.js","./assets/pdf.worker.min-CjEcRF4W.mjs","./assets/tesseract-core-lstm.wasm-DhgzXyTR.js","./assets/timetable-ocr-1PPHhV0w.js","./assets/worker.min-32WLk7pY.js"];
 
 self.addEventListener("install", function(e){
   self.skipWaiting();
