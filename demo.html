@@ -16,10 +16,10 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" id="touchIcon">
-  <script type="module" crossorigin src="./assets/index-BpnDXr1d.js"></script>
+  <script type="module" crossorigin src="./assets/index-D8JEk7m0.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-DtqRyHVp.css">
 <script>window.__FORCE_DEMO__ = true;</script>
-<script>window.BUILD = "v83872db2";</script>
+<script>window.BUILD = "v3ed98811";</script>
 <script>
 if ("serviceWorker" in navigator) addEventListener("load", function(){
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
@@ -27,7 +27,8 @@ if ("serviceWorker" in navigator) addEventListener("load", function(){
     var reloading = false;
     if (navigator.serviceWorker.controller)
       navigator.serviceWorker.addEventListener("controllerchange", function(){
-        if (reloading) return; reloading = true; location.reload();
+        if (reloading || document.documentElement.hasAttribute("data-update-handoff")) return;
+        reloading = true; location.reload();
       });
     var check = function(){ if (!document.hidden) reg.update().catch(function(){}); };
     document.addEventListener("visibilitychange", check);

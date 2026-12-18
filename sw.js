@@ -5,30 +5,40 @@
 // stay that way for days. Everything else (icons, the manifest) stays
 // cache-first, since those change only when the build does. Offline still
 // works: a failed navigation falls back to the cached page.
-const CACHE = "baobaoxiang-v83872db2";
-const FILES = ["./","./index.html","./manifest.json","./apple-touch-icon.png","./icon-192.png","./icon-512.png","./icon-512-maskable.png","./assets/index-BpnDXr1d.js","./assets/index-DtqRyHVp.css","./favicon.svg","./assets/eng.traineddata","./assets/exam-ocr-DfeR6YjB.js","./assets/local-ocr-ldevMw92.js","./assets/pdf.worker.min-CjEcRF4W.mjs","./assets/tesseract-core-lstm.wasm-DhgzXyTR.js","./assets/timetable-ocr-1PPHhV0w.js","./assets/worker.min-32WLk7pY.js"];
+const CACHE = "baobaoxiang-v3ed98811";
+const FILES = ["./","./index.html","./manifest.json","./apple-touch-icon.png","./icon-192.png","./icon-512.png","./icon-512-maskable.png","./assets/index-D8JEk7m0.js","./assets/index-DtqRyHVp.css","./favicon.svg","./assets/eng.traineddata","./assets/exam-ocr-CLgiZQM2.js","./assets/local-ocr--spWi2OL.js","./assets/pdf.worker.min-CjEcRF4W.mjs","./assets/tesseract-core-lstm.wasm-DhgzXyTR.js","./assets/timetable-ocr-DbPBuHcI.js","./assets/worker.min-32WLk7pY.js"];
 
 self.addEventListener("install", function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); }));
 });
 
-// On an upgrade -- and only on an upgrade, never on a first install --
-// every open window is navigated to itself. Without this an installed
-// iOS PWA keeps showing the build it woke up with until it is launched
-// a second time, which is how a fix can look like it did not ship.
+const answered = new Set();
+self.addEventListener("message", function(e){
+  if(e.data && e.data.type === "zp-update-ack" && e.source && e.source.id) answered.add(e.source.id);
+});
+
+function handOff(windows){
+  windows.forEach(function(c){ try{ c.postMessage({ type: "zp-update", cache: CACHE }); }catch(err){} });
+  return new Promise(function(r){ setTimeout(r, 1500); }).then(function(){
+    windows.forEach(function(c){ if(!answered.has(c.id) && c.navigate) c.navigate(c.url); });
+  });
+}
+
 self.addEventListener("activate", function(e){
-  e.waitUntil(caches.keys().then(function(keys){
-    const old = keys.filter(function(k){ return k !== CACHE && k.indexOf("baobaoxiang-preview-") !== 0; });
+  const ready = caches.keys().then(function(keys){
+    const old = keys.filter(function(k){ return k !== CACHE && k.indexOf("baobaoxiang-") === 0 && k.indexOf("baobaoxiang-preview-") !== 0; });
     return Promise.all(old.map(function(k){ return caches.delete(k); }))
       .then(function(){ return self.clients.claim(); })
-      .then(function(){
-        if(!old.length) return;
-        return self.clients.matchAll({ type: "window" }).then(function(cs){
-          cs.forEach(function(c){ if(c.navigate) c.navigate(c.url); });
-        });
-      });
-  }));
+      .then(function(){ return old.length > 0; });
+  });
+  e.waitUntil(ready);
+  // After activation, not inside it: an activating worker holds every
+  // incoming message until it is active, so answers awaited in here
+  // could never arrive and every window would be navigated.
+  ready.then(function(upgraded){
+    if(upgraded) return self.clients.matchAll({ type: "window" }).then(handOff);
+  });
 });
 
 // Only this worker's own cache answers. The global lookup would search every
